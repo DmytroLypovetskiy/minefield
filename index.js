@@ -2,6 +2,7 @@ const fieldX = 7;
 const fieldY = 7;
 // Make board available to module-level functions (like revealCell)
 let board = [];
+let gameOver = false;
 
 const coordsToCheck = [
   [-1, -1],
@@ -48,6 +49,28 @@ const createBoard = (fieldX = 0, fieldY = 0) => {
 
   return board;
 };
+
+/** Reveals the entire board and adds a restart button
+ */
+const revealBoard = () => {
+  const table = document.querySelector("table");
+
+  for (let r = 0; r < board.length; r++) {
+    const row = table.rows[r];
+    for (let c = 0; c < board[0].length; c++) {
+      const cell = row.cells[c];
+      cell.textContent = board[r][c];
+    }
+  }
+
+  const button = document.createElement("button");
+  button.textContent = "Restart";
+  button.classList.add('restart');
+  button.onclick = () => location.reload();
+  document.body.appendChild(button);
+
+  gameOver = true;
+}
 
 /** Checks if the given coordinates are within the bounds of the board
  * @param {number} r - The row index
@@ -108,25 +131,11 @@ const createBoardHTML = (board) => {
 /** Displays a losing message and reveals the entire board
  */
 const lostGame = () => {
-  const table = document.querySelector("table");
-
-  for (let r = 0; r < board.length; r++) {
-    const row = table.rows[r];
-    for (let c = 0; c < board[0].length; c++) {
-      const cell = row.cells[c];
-      cell.textContent = board[r][c];
-    }
-  }
-
   const header = document.createElement("h1");
   header.textContent = "You lost!";
   document.body.appendChild(header);
 
-  const button = document.createElement("button");
-  button.textContent = "Restart";
-  button.classList.add('restart');
-  button.onclick = () => location.reload();
-  document.body.appendChild(button);
+  revealBoard();
 }
 
 /** Reveals the content of a cell at the given coordinates
@@ -195,6 +204,8 @@ const winGame = () => {
   const header = document.createElement("h1");
   header.textContent = "You win!";
   document.body.appendChild(header);
+
+  revealBoard();
 }
 
 /** Marks or unmarks a cell as a potential mine at the given coordinates
@@ -226,7 +237,7 @@ const markMine = (y, x) => {
 document.addEventListener('click', (event) => {
   event.preventDefault();
   
-  if (event.target.tagName === 'TD') {
+  if (event.target.tagName === 'TD' && !gameOver) {
     const [y, x] = event.target.dataset.coords.split(',');
 
     revealCell(y, x);
@@ -239,7 +250,7 @@ document.addEventListener('click', (event) => {
 document.addEventListener('contextmenu', (event) => {
   event.preventDefault();
   
-  if (event.target.tagName === 'TD') {
+  if (event.target.tagName === 'TD' && !gameOver) {
     const [y, x] = event.target.dataset.coords.split(',');
 
     markMine(y, x)
